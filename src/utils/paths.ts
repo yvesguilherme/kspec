@@ -19,6 +19,10 @@ export function getClaudeSourceDir(): string {
   return resolve(getPackageRoot(), ".claude");
 }
 
+export function getCodexSourceDir(): string {
+  return resolve(getPackageRoot(), ".codex");
+}
+
 export function getPackageVersion(): string {
   const versionFile = resolve(getPackageRoot(), "VERSION");
   return readFileSync(versionFile, "utf-8").trim();

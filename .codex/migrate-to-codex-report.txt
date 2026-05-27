@@ -1,0 +1,32 @@
+Migration inventory:
+  active: instruction files - 2 found
+    - CLAUDE.md
+    - AGENTS.md
+  active: skills - 9 found
+    - kspec-bootstrap
+    - kspec-bugfix
+    - kspec-ideia
+    - kspec-implement
+    - kspec-prd
+    - kspec-qa
+    - kspec-tasks
+    - kspec-techspec
+    - kspec-version
+  inactive: command sources - none found
+  inactive: subagents - none found
+Migration surfaces:
+  active: AGENTS.md - 1 instruction file(s) found.
+  active: skills - 9 skill(s) converted.
+  inactive: MCP config - No settings or MCP config found.
+  inactive: subagents - No subagents found.
+Migration report:
+  symlinked: AGENTS.md - Linked to CLAUDE.md.
+  manual_fix_required: .agents/skills/kspec-bootstrap/SKILL.md - Manual review required for Claude skill fields: `version`.
+  manual_fix_required: .agents/skills/kspec-bugfix/SKILL.md - Manual review required for Claude skill fields: `argument-hint`, `version`.
+  manual_fix_required: .agents/skills/kspec-ideia/SKILL.md - Manual review required for Claude skill fields: `version`.
+  manual_fix_required: .agents/skills/kspec-implement/SKILL.md - Manual review required for Claude skill fields: `argument-hint`, `version`.
+  manual_fix_required: .agents/skills/kspec-prd/SKILL.md - Manual review required for Claude skill fields: `version`.
+  manual_fix_required: .agents/skills/kspec-qa/SKILL.md - Manual review required for Claude skill fields: `argument-hint`, `version`.
+  manual_fix_required: .agents/skills/kspec-tasks/SKILL.md - Manual review required for Claude skill fields: `argument-hint`, `version`.
+  manual_fix_required: .agents/skills/kspec-techspec/SKILL.md - Manual review required for Claude skill fields: `argument-hint`, `version`.
+  manual_fix_required: .agents/skills/kspec-version/SKILL.md - Manual review required for Claude skill fields: `version`.

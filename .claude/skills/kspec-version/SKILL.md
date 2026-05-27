@@ -4,7 +4,7 @@ version: 1.0.0
 description: Exibe a versão atual do kspec e lista todas as skills e agents disponíveis.
 ---
 
-> Ao iniciar a execução desta skill, exiba: **kspec v1.0.0 — kspec-version**
+> Ao iniciar a execução desta skill, exiba: **kspec v1.1.0 — kspec-version**
 
 Exibe a versão atual do kspec instalada no projeto.
 

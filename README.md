@@ -4,7 +4,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/@k77-dev/kspec.svg)](https://www.npmjs.com/package/@k77-dev/kspec)
 [![license](https://img.shields.io/npm/l/@k77-dev/kspec.svg)](LICENSE)
 
-Kit de especificações e padrões para projetos desenvolvidos com agentes de IA — compativel com **Claude Code**, **GitHub Copilot** e **Agents (generico)**.
+Kit de especificações e padrões para projetos desenvolvidos com agentes de IA — compativel com **Claude Code**, **Codex** e **Agents (generico)**.
 
 ```bash
 npm install -g @k77-dev/kspec
@@ -20,7 +20,7 @@ Este repositorio resolve isso fornecendo:
 - **Padroes de codigo** — regras consistentes para nomenclatura, formatacao e boas praticas
 - **Fluxo de desenvolvimento estruturado** — do requisito ao bugfix, cada etapa tem uma skill ou agent dedicado
 - **Templates padronizados** — PRD, Tech Spec e Tasks seguem formatos previsiveis que se referenciam entre si
-- **Multi-agente** — mesmas skills, agents, rules e templates adaptados para Claude Code e GitHub Copilot
+- **Multi-agente** — mesmas skills, agents, rules e templates adaptados para Claude Code, Codex e consumers genericos de `.agents/`
 
 ## Exemplo de uso rapido
 
@@ -149,10 +149,10 @@ Agents rodam em **contexto isolado** (nao veem a conversa, recebem apenas os inp
 | Agente | Diretorio de config | Guia principal | Skills | Agents | Rules | Templates |
 |---|---|---|---|---|---|---|
 | Claude Code | `.claude/` | `CLAUDE.md` | `.claude/skills/` | `.claude/agents/` | `.claude/rules/` | `.claude/templates/` |
-| GitHub Copilot | `.github/` | `.github/copilot-instructions.md` | `.github/prompts/` | `.github/prompts/` | `.github/instructions/` | `.github/templates/` |
-| Agents (generico) | `.agents/` | `AGENTS.md` | `.agents/skills/` | `.agents/agents/` | `.agents/rules/` | `.agents/templates/` |
+| Codex | `.codex/` + `.agents/` | `AGENTS.md` | `.agents/skills/` | `.codex/agents/` | `.agents/rules/` | `.agents/templates/` |
+| Agents (generico) | `.agents/` | `AGENTS.md` | `.agents/skills/` | `.agents/agents/` ou plataforma propria | `.agents/rules/` | `.agents/templates/` |
 
-> `.agents/` e o **source of truth**. Os outros diretorios sao sincronizados via `/kspec-sync`.
+> `.agents/` aponta para `.codex/project-agents/` em ambientes Unix. No Windows, o CLI tenta criar junction e usa copia como fallback quando symlink/junction nao esta disponivel.
 
 ## Stack padrao (para projetos que usam kspec)
 
@@ -168,14 +168,15 @@ As rules e templates do kspec sao otimizados para esta stack, mas podem ser adap
 ## Estrutura do repositorio
 
 ```
-.agents/                        # Configuracao generica (SOURCE OF TRUTH)
-├── skills/                     # 14 skills invocaveis
-├── agents/                     # 3 agents (tarefas isoladas)
+.agents/                        # Symlink/copia para .codex/project-agents
+├── skills/                     # 9 skills invocaveis
 ├── rules/                      # 3 rules (padroes de codigo)
 ├── templates/                  # 6 templates (PRD, techspec, tasks, etc.)
 └── validation/                 # Validacoes de skills empresariais
-.claude/                        # Configuracao Claude Code (sync de .agents/)
-.github/                        # Configuracao GitHub Copilot (sync de .agents/)
+.claude/                        # Configuracao Claude Code
+.codex/                         # Configuracao Codex
+├── agents/                     # 3 subagents Codex
+└── project-agents/             # Backing store de .agents/
 spec/
 └── tasks/                      # Artefatos gerados (PRDs, techspecs, tasks, reviews)
 CLAUDE.md                       # Guia principal para Claude Code
@@ -193,7 +194,7 @@ enterprise-skills-lock.json     # Lock de skills empresariais (versionamento)
 | **Agents** | Isolado — contexto separado, so o resultado volta | Tarefas autocontidas que produzem relatorios |
 | **Rules** | Carregam automaticamente (com ou sem path filter) | Padroes de codigo por dominio |
 
-### Skills — entradas e saidas (14)
+### Skills — entradas e saidas (9)
 
 Cada skill le documentos especificos e produz artefatos rastreaveis. Todos os caminhos sao relativos a `spec/tasks/[NNN]-prd-[nome]/`.
 
@@ -201,7 +202,7 @@ Cada skill le documentos especificos e produz artefatos rastreaveis. Todos os ca
 
 | Skill | Le (entrada) | Produz (saida) |
 |---|---|---|
-| `/kspec-bootstrap` | `package.json`, lockfiles, configs do projeto, `CLAUDE.md` (se existir) | `CLAUDE.bootstrap.md`, rules adaptadas em `.claude/rules/`, `spec/tasks/` (diretorio), CI/CD opcional |
+| `/kspec-bootstrap` | `package.json`, lockfiles, configs do projeto, guia de agente existente | `CLAUDE.bootstrap.md` ou `AGENTS.bootstrap.md`, rules adaptadas, `spec/tasks/` (diretorio), CI/CD opcional |
 
 #### Especificacao
 
@@ -246,21 +247,6 @@ O qa-runner (agent) le adicionalmente:
 - Auditoria de vulnerabilidades (`bun audit` / `npm audit`)
 - Metricas de performance (bundle size, Lighthouse)
 
-#### Documentacao
-
-| Skill | Le (entrada) | Produz (saida) |
-|---|---|---|
-| `/kspec-apidoc` | `techspec.md`, controllers/routes do projeto, schemas de validacao | `spec/api/openapi.yaml` |
-| `/kspec-adr` | Respostas do dev (contexto, opcoes, decisao), template `adr-template.md` | `spec/adrs/[NNN]-titulo.md` + `spec/adrs/index.md` |
-| `/kspec-release` | `git log` (commits desde ultima tag), `spec/tasks/*/tasks.md` + `prd.md` (PRDs completos) | `CHANGELOG.md` + tag git (opcional) |
-
-#### Manutencao
-
-| Skill | Le (entrada) | Produz (saida) |
-|---|---|---|
-| `/kspec-migrate` | `package.json`, lockfiles, codigo-fonte, migration guide (Context7/docs) | Codigo migrado + dependencias atualizadas |
-| `/kspec-sync` | `.agents/` (source of truth) | `.claude/`, `.github/` sincronizados |
-
 ### Agents — entradas e saidas (3)
 
 Os agents rodam em contexto isolado e sao acionados pelas skills — nao precisam ser invocados diretamente.
@@ -303,7 +289,7 @@ Rastreabilidade completa: cada artefato referencia o anterior, permitindo navega
 
 ### Instalacao
 
-#### Opcao 1 — CLI via npm (recomendado para Claude Code)
+#### Opcao 1 — CLI via npm (recomendado)
 
 Instale o CLI globalmente:
 
@@ -317,48 +303,35 @@ Na raiz do seu projeto, rode:
 kspec init
 ```
 
-Isso copia automaticamente `skills/`, `agents/`, `rules/` e `templates/` para `.claude/` no seu projeto.
+Isso copia automaticamente skills, agents, rules, templates e validacoes de Claude para `.claude/`, os artefatos de Codex para `.codex/` e cria `.agents/` apontando para `.codex/project-agents/` (ou copia fallback quando symlink/junction nao estiver disponivel).
 
 **Comandos disponiveis:**
 
 | Comando | Descricao |
 |---|---|
-| `kspec init` | Instala skills, agents, rules e templates em `.claude/` |
-| `kspec init --force` | Sobrescreve sem perguntar caso `.claude/` ja exista |
-| `kspec update` | Atualiza os arquivos kspec no projeto para a versao do CLI instalado |
+| `kspec init` | Instala skills, agents, rules, templates e validacoes em `.claude/`, `.codex/` e `.agents/` |
+| `kspec init --force` | Sobrescreve sem perguntar caso `.claude/` e/ou `.codex/` ja exista |
+| `kspec update` | Atualiza os arquivos kspec para plataformas ja presentes no projeto e garante `.agents/` quando `.codex/` existir |
+| `kspec check` | Verifica se os artefatos Claude, Codex e `.agents/` estao completos |
 | `kspec --version` | Exibe a versao instalada do kspec |
 | `kspec --help` | Lista comandos e opcoes disponiveis |
 
 > Funciona com qualquer gerenciador de pacotes Node: `npm`, `pnpm`, `yarn` ou `bun`.
 > Tambem e possivel rodar sem instalacao global via `npx @k77-dev/kspec init`.
 
-#### Opcao 2 — Copia direta (para GitHub Copilot ou Agents generico)
+#### Opcao 2 — Copia direta (para Agents generico)
 
-O CLI copia somente `.claude/`. Para usar com outros agentes, copie o diretorio correspondente diretamente do repositorio:
-
-**GitHub Copilot:**
-
-```bash
-bunx degit github:K77-dev/kspec/.github .github --force
-```
-
-**Agents (generico):**
+O CLI e a forma preferida porque configura Claude, Codex e `.agents/` juntos. Para usar somente o diretorio generico:
 
 ```bash
 bunx degit github:K77-dev/kspec/.agents .agents --force
-```
-
-**Todos os agentes de uma vez:**
-
-```bash
-git clone --depth 1 https://github.com/K77-dev/kspec /tmp/kspec && cp -r /tmp/kspec/.claude /tmp/kspec/.github /tmp/kspec/.agents . && rm -rf /tmp/kspec
 ```
 
 > Substitua `bunx` por `npx` ou `pnpm dlx` se preferir.
 
 ### Configuracao
 
-1. Abra o projeto no seu agente de IA (Claude Code, etc.)
+1. Abra o projeto no seu agente de IA (Claude Code, Codex, etc.)
 2. Execute `/kspec-bootstrap` para gerar o guia principal adaptado a sua stack
 3. Revise o arquivo gerado (ex: `CLAUDE.bootstrap.md`) e renomeie para o guia principal (ex: `CLAUDE.md`)
 4. Comece pelo fluxo de desenvolvimento: `/kspec-prd` → `/kspec-techspec` → `/kspec-tasks` → `/kspec-implement` → `/kspec-qa`
@@ -384,7 +357,7 @@ npm install -g @k77-dev/kspec@latest
 kspec update
 ```
 
-O comando `kspec update` re-copia skills, agents, rules e templates para `.claude/` sem pedir confirmacao, preservando qualquer outro conteudo do projeto.
+O comando `kspec update` re-copia skills, agents, rules, templates e validacoes para as plataformas ja presentes no projeto sem pedir confirmacao, preservando qualquer outro conteudo do projeto. Em projetos apenas com `.claude/`, Codex continua ausente; rode `kspec init --force` para instalar todas as plataformas. Em projetos com `.codex/`, `.agents/` e criado/preservado automaticamente.
 
 > Arquivos customizados **dentro** das pastas `skills/`, `agents/`, `rules/` ou `templates/` serao sobrescritos — mova customizacoes para fora dessas pastas antes de atualizar.
 
@@ -401,4 +374,4 @@ npx @k77-dev/kspec@latest update
 - **Rastreabilidade** — PRD → Tech Spec → Tasks → Review → QA → Bugfix
 - **Codigo em ingles, specs em portugues** — publicos e propositos diferentes
 - **Contexto otimizado** — skills para interacao, agents para trabalho isolado
-- **Source of truth unico** — `.agents/` como fonte, demais plataformas sincronizadas
+- **Paridade explicita** — Claude, Codex e `.agents/` sao mantidos em arvores proprias, com `.agents/` apontando para os artefatos Codex/genéricos

@@ -5,7 +5,7 @@ description: Corrige bugs documentados em bugs.md. Analisa causa raiz, implement
 argument-hint: "<slug-funcionalidade> (ex: 001-prd-auth)"
 ---
 
-> Ao iniciar a execução desta skill, exiba: **kspec v1.0.0 — kspec-bugfix**
+> Ao iniciar a execução desta skill, exiba: **kspec v1.1.0 — kspec-bugfix**
 
 Você é um assistente IA especializado em correção de bugs. Sua tarefa é ler o arquivo de bugs, analisar cada bug documentado, implementar as correções e criar testes de regressão para garantir que os problemas não voltem a ocorrer.
 

@@ -27,3 +27,19 @@ export async function copyDirIfExists(
 export function joinDest(targetRoot: string, ...segments: string[]): string {
   return resolve(targetRoot, ...segments);
 }
+
+export async function ensureAgentsLinkOrCopy(targetAgents: string, targetProjectAgents: string): Promise<"link" | "copy" | "exists"> {
+  const exists = await pathExists(targetAgents);
+  if (exists) return "exists";
+
+  const linkType = process.platform === "win32" ? "junction" : "dir";
+  try {
+    await ensureDir(resolve(targetAgents, ".."));
+    await fsExtra.symlink(".codex/project-agents", targetAgents, linkType);
+    return "link";
+  } catch {
+    await ensureDir(targetAgents);
+    await copy(targetProjectAgents, targetAgents, { overwrite: true });
+    return "copy";
+  }
+}

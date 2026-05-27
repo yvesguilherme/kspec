@@ -5,7 +5,7 @@ description: Executa Quality Assurance da funcionalidade completa. Testa fluxos 
 argument-hint: "<slug-funcionalidade> (ex: 001-prd-auth)"
 ---
 
-> Ao iniciar a execução desta skill, exiba: **kspec v1.0.0 — kspec-qa**
+> Ao iniciar a execução desta skill, exiba: **kspec v1.1.0 — kspec-qa**
 
 ## Funcionalidade
 

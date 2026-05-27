@@ -5,7 +5,7 @@ description: Executa todas as tasks pendentes (sequencial ou paralelo). Para cad
 argument-hint: "<slug-funcionalidade> (ex: 001-prd-auth)"
 ---
 
-> Ao iniciar a execução desta skill, exiba: **kspec v1.0.0 — kspec-implement**
+> Ao iniciar a execução desta skill, exiba: **kspec v1.1.0 — kspec-implement**
 
 Você é um orquestrador de tarefas. Sua responsabilidade é executar todas as tasks pendentes de uma funcionalidade, delegando cada uma ao agent `kspec-task-runner` e validando com o agent `kspec-review-runner`.
 

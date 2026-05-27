@@ -1,0 +1,1 @@
+- Fast test run: npm run -s build + node dist/index.js check (passes in this repo).

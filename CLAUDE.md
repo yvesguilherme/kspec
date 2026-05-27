@@ -2,7 +2,7 @@
 
 Guia para agentes de IA ao trabalhar com o código deste repositório.
 
-Este projeto é o **kspec** — um kit de especificações e padrões para projetos desenvolvidos com agentes de IA. Contém skills, agents, rules e templates para Claude Code, GitHub Copilot e Agents (genérico). **Não contém código de aplicação executável.**
+Este projeto é o **kspec** — um kit de especificações e padrões para projetos desenvolvidos com agentes de IA. Contém skills, agents, rules e templates para Claude Code, Codex e Agents (genérico). **Não contém código de aplicação executável.**
 
 ### Idioma
 
@@ -11,10 +11,10 @@ Este projeto é o **kspec** — um kit de especificações e padrões para proje
 
 ### Prioridades
 
-- **`.agents/` é o source of truth** — todas as mudanças em skills, agents, rules e templates devem ser feitas em `.agents/` primeiro
+- **`.agents/` é o source of truth para artefatos Codex/genéricos** — neste repositório, `.agents/` aponta para `.codex/project-agents/`
 - **Sempre verifique as skills** antes de implementar — tarefas sem skills relevantes podem ser invalidadas
 - **Não use workarounds** — prefira correções de causa raiz
-- **Mantenha paridade** entre os 3 diretórios de plataforma (`.agents/`, `.claude/`, `.github/`)
+- **Mantenha paridade** entre os diretórios de plataforma (`.agents/`, `.claude/`, `.codex/`) quando alterar assets compartilhados
 
 ### Estrutura do projeto
 
@@ -26,6 +26,10 @@ Este projeto é o **kspec** — um kit de especificações e padrões para proje
 │   ├── rules/                   # Padrões de código por domínio
 │   ├── templates/               # Templates usados pelas skills
 │   └── validation/              # Validações de skills empresariais
+├── .codex/                      # Configuração Codex
+│   ├── agents/                  # Subagents Codex
+│   └── project-agents/          # Backing store de .agents/
+├── .agents/                     # Symlink/cópia para consumers genéricos
 ├── spec/
 │   └── tasks/                   # Artefatos gerados (PRDs, techspecs, tasks, reviews)
 ├── CLAUDE.md                    # Este arquivo — guia para Claude Code

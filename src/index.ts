@@ -3,19 +3,20 @@ import chalk from "chalk";
 import { runInit } from "./commands/init.js";
 import { runUpdate } from "./commands/update.js";
 import { runVersion } from "./commands/version.js";
+import { runCheck } from "./commands/check.js";
 import { getPackageVersion } from "./utils/paths.js";
 
 const program = new Command();
 
 program
   .name("kspec")
-  .description("Kit de specs e padrões para projetos com Claude Code")
+  .description("Kit de specs e padrões para projetos com Claude Code e Codex")
   .version(getPackageVersion(), "-v, --version", "exibe a versão do kspec");
 
 program
   .command("init")
   .description("Instala skills, agents, rules e templates do kspec no projeto atual")
-  .option("-f, --force", "sobrescrever sem perguntar caso .claude/ já exista")
+  .option("-f, --force", "sobrescrever sem perguntar caso .claude/ e/ou .codex/ já exista")
   .action(async (options) => {
     try {
       await runInit({ force: Boolean(options.force) });
@@ -30,6 +31,17 @@ program
   .action(async () => {
     try {
       await runUpdate();
+    } catch (error) {
+      handleError(error);
+    }
+  });
+
+program
+  .command("check")
+  .description("Verifica se Claude e Codex estão configurados corretamente no projeto atual")
+  .action(async () => {
+    try {
+      await runCheck();
     } catch (error) {
       handleError(error);
     }

@@ -5,7 +5,7 @@ description: Cria lista de tarefas incrementais a partir de um PRD e Tech Spec. 
 argument-hint: "<slug-funcionalidade> (ex: 001-prd-auth)"
 ---
 
-> Ao iniciar a execução desta skill, exiba: **kspec v1.0.0 — kspec-tasks**
+> Ao iniciar a execução desta skill, exiba: **kspec v1.1.0 — kspec-tasks**
 
 Você é um assistente especializado em gerenciamento de projetos de desenvolvimento de software. Sua tarefa é criar uma lista detalhada de tarefas baseada em um PRD e uma Tech Spec para uma funcionalidade específica.
 
